@@ -6,16 +6,31 @@
 //
 
 import SwiftUI
+import WidgetKit
+
+let superheroArray = [ironman,spiderman,captainamerica]
 
 struct ContentView: View {
+    
+    @AppStorage("hero", store: UserDefaults(suiteName: "group.com.barisekinaslan.HeroWidget"))
+    var heroData : Data = Data()
+    
     var body: some View {
         VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+            ForEach(superheroArray) { hero in
+                HeroView(hero: hero).onTapGesture {
+                    saveToDefaults(hero: hero)
+                }
+            }
         }
-        .padding()
+    }
+    
+    func saveToDefaults(hero: Superhero) {
+        if let heroData = try? JSONEncoder().encode(hero) {
+            self.heroData = heroData
+            print(hero.name)
+            WidgetCenter.shared.reloadTimelines(ofKind: "WidgetHero")
+        }
     }
 }
 
